@@ -188,3 +188,4 @@ class ScannerAnalyzer:
             dt = datetime.strptime(dt_str, '%Y-%m-%d')
             day_names.append(dt.strftime('%A'))
         return day_names
+
