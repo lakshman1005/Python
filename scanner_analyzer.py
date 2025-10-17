@@ -102,11 +102,24 @@ class ScannerAnalyzer:
                     continue
 
             sym_data = {'scan_close': scan_close, 'prices': {}}
+            prev_close = scan_close
+
             for idx, row in hist.iterrows():
                 date = row['date_str']
                 close = row['Close']
-                pct = ((close - scan_close) / scan_close) * 100
-                sym_data['prices'][date] = {'close': close, 'pct': pct}
+
+                # Day-to-day % change
+                daily_pct = ((close - prev_close) / prev_close) * 100 if prev_close > 0 else 0
+
+                # Cumulative % change from scan date
+                cum_pct = ((close - scan_close) / scan_close) * 100 if scan_close > 0 else 0
+
+                sym_data['prices'][date] = {
+                    'close': close,
+                    'daily_pct': daily_pct,
+                    'cum_pct': cum_pct
+                }
+                prev_close = close
                 all_trading_dates.add(date)
 
             self.all_data[sym] = sym_data
@@ -130,16 +143,16 @@ class ScannerAnalyzer:
 
             for dt in self.trading_dates:
                 if dt == self.scan_date:
-                    continue
+                    continue  # Skip scan date in daily % columns
                 if dt in self.all_data[sym]['prices']:
-                    row['daily_pct'].append(self.all_data[sym]['prices'][dt]['pct'])
+                    row['daily_pct'].append(self.all_data[sym]['prices'][dt]['daily_pct'])
                 else:
                     row['daily_pct'].append(None)
 
             # Latest close and cumulative
             latest_date = self.trading_dates[-1]
             row['latest_close'] = self.all_data[sym]['prices'][latest_date]['close']
-            row['cum_pct'] = self.all_data[sym]['prices'][latest_date]['pct']
+            row['cum_pct'] = self.all_data[sym]['prices'][latest_date]['cum_pct']
 
             table_data.append(row)
 

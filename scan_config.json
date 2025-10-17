@@ -1,0 +1,51 @@
+{
+  "scans": [
+    {
+      "name": "ICT PO3 Bullish-DTH",
+      "description": "ICT PO3 Bullish Reversal - Daily Timeframe",
+      "url": "https://chartink.com/screener/ict-s-3-candle-swing-bullish-daily",
+      "scan_clause": "( cash ( daily \"1llt2\" < 0 and daily \"1llt0\" < 0 and daily sma( daily volume , 20 ) > 5000 and daily close > 50 and daily \"1islowestof10\" = 0 and quarterly non promoter institution percentage > 19.99 and daily \"close - 1 candle ago close / 1 candle ago close * 100\" > 0 and daily avg true range( 1 ) + 1 day ago avg true range( 1 ) > 2 days ago avg true range( 1 ) * 1.5 ) )"
+    },
+    {
+      "name": "UAT BOT by AI",
+      "description": "Perplexity provided scrips for filtering UAT BOT Buy scripts",
+      "url": "https://chartink.com/screener/uat-bot-by-ai",
+      "scan_clause": "( cash ( latest close > latest sma( latest close , 20 ) and latest close > 1 day ago close and 1 day ago close > 1 day ago sma( 1 day ago close , 20 ) and 1 day ago close > 2 days ago close and 2 days ago close > 2 days ago sma( 2 days ago close , 20 ) and 2 days ago close > 3 days ago close and latest close > latest sma( latest close , 10 ) and latest rsi( 14 ) > 45 and market cap > 2000 and latest sma( latest volume , 20 ) > 5000 ) )"
+    },
+    {
+      "name": "Strong Upward Momentum",
+      "description": "Stocks EMA(3)>Max(40,close) and RSI bet 50 & 75",
+      "url": "https://chartink.com/screener/strong-upward-momentm",
+      "scan_clause": "( cash ( latest sma( latest close , 3 ) > 3 days ago max( 20 , latest close ) and 23 days ago max( 20 , latest close ) > 40 days ago max( 20 , latest close ) and latest rsi( 14 ) < 75 and latest rsi( 14 ) > 40 and latest sma( latest volume , 20 ) > 5000 and market cap > 2000 and ttm pe < 150 and( cash ( latest max( 100 , latest high ) / latest close > 1.07 or latest close > 1 day ago max( 100 , latest high ) ) ) and quarterly non promoter institution percentage > 15 ) )"
+    },
+    {
+      "name": "Trend Reversal - Bullish",
+      "description": "Trend reversal . 200&50&9EMA >21EMA",
+      "url": "https://chartink.com/screener/trend-reversal-bullish-9160",
+      "scan_clause": "( cash ( latest ema( latest close , 200 ) > latest ema( latest close , 50 ) and latest ema( latest close , 50 ) > latest ema( latest close , 21 ) and latest ema( latest close , 21 ) < latest ema( latest close , 9 ) and latest sma( latest volume , 20 ) > 5000 and market cap > 2000 ) )"
+    },
+    {
+      "name": "Price above 9/21/50 EMA",
+      "description": "AI generated script. ATR filter added",
+      "url": "https://chartink.com/screener/price-above-9-21-50-ema",
+      "scan_clause": "( cash ( latest close > latest ema( latest close , 9 ) and latest close > latest ema( latest close , 21 ) and latest ema( latest close , 50 ) < latest ema( latest close , 9 ) and latest ema( latest close , 50 ) < latest ema( latest close , 21 ) and( latest close / latest avg true range( 14 ) ) < 15 ) )"
+    },
+    {
+      "name": "EMA Crossing - 9 & 21 above 50",
+      "description": "EMA crossing",
+      "url": "https://chartink.com/screener/ema-crossing-9-21-above-50",
+      "scan_clause": "( cash ( ( cash ( ( cash ( latest ema( latest close , 21 ) > latest ema( latest close , 50 ) and 1 day ago ema( latest close , 21 )<= 1 day ago ema( latest close , 50 ) and latest ema( latest close , 9 ) > latest ema( latest close , 50 ) ) ) or( cash ( latest ema( latest close , 21 ) > latest ema( latest close , 50 ) and latest ema( latest close , 9 ) > latest ema( latest close , 50 ) and 1 day ago ema( latest close , 9 )<= 1 day ago ema( latest close , 50 ) ) ) ) ) and quarterly gross sales > 0 and latest sma( latest volume , 20 ) > 5000 and market cap > 2000 ) )"
+    },
+    {
+      "name": "Trending up from bottom - V2",
+      "description": "TBD",
+      "url": "https://chartink.com/screener/trending-up-from-bottom-v2",
+      "scan_clause": "( cash ( ( cash ( market cap > 2000 and daily rsi( 14 ) > 9 days ago rsi( 14 ) and( cash ( quarterly indian promoter and group percentage - 2 quarter ago indian promoter and group percentage >= -2 or quarterly govt central or state indian promoter and group percentage > 50 ) ) and( cash ( quarterly foreign institutional investors percentage >= 2 quarter ago foreign institutional investors percentage or quarterly mutual funds or uti percentage >= 2 quarter ago mutual funds or uti percentage ) ) and( cash ( daily rsi( 14 ) < 60 and daily min( 9 , daily close ) <= daily min( 50 , daily close ) and daily sma( daily volume , 21 ) > 5000 and daily ema( daily close , 5 ) < daily close * 1 and quarterly non promoter institution percentage > 15 ) ) ) ) ) )"
+    }
+  ],
+  "settings": {
+    "min_days_back": 5,
+    "output_directory": "Downloads"
+  }
+}
+
