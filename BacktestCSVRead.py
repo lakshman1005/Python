@@ -1,7 +1,14 @@
 import pandas as pd
+import os
 
 # Load the CSV file from Chartink backtest download
-df = pd.read_csv('Backtest-ICT-PO3-Bullish-DTH-Technical-Analysis-Scanner-2.csv')
+csv_file = 'Backtest-ICT-PO3-Bullish-DTH-Technical-Analysis-Scanner-2.csv'
+
+if not os.path.exists(csv_file):
+    print(f"Error: CSV file '{csv_file}' not found. Please place the file in the current directory.")
+    exit(1)
+
+df = pd.read_csv(csv_file)
 
 # Set your target date (format: DD-MM-YYYY)
 TARGET_DATE = "15-10-2025"

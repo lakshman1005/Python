@@ -1,8 +1,20 @@
 import requests
-from bs4 import BeautifulSoup
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    print("Error: beautifulsoup4 is not installed. Install it with: pip install beautifulsoup4")
+    exit(1)
 from datetime import datetime, timedelta
-import pytz
-import yfinance as yf
+try:
+    import pytz
+except ImportError:
+    print("Error: pytz is not installed. Install it with: pip install pytz")
+    exit(1)
+try:
+    import yfinance as yf
+except ImportError:
+    print("Error: yfinance is not installed. Install it with: pip install yfinance")
+    exit(1)
 import pandas as pd
 
 # ------ Chartink Scan Extraction ------

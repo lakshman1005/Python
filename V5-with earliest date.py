@@ -1,7 +1,15 @@
 import requests
-from bs4 import BeautifulSoup
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    print("Error: beautifulsoup4 is not installed. Install it with: pip install beautifulsoup4")
+    exit(1)
 from datetime import datetime, timedelta
-import pytz
+try:
+    import pytz
+except ImportError:
+    print("Error: pytz is not installed. Install it with: pip install pytz")
+    exit(1)
 
 condition = {
     "scan_clause": "( {cash} ( daily {custom_indicator_185590_start}\"1 candle ago low - 2 candles ago low\"{custom_indicator_185590_end} < 0 and daily {custom_indicator_185592_start}\"1 candle ago low -  low\"{custom_indicator_185592_end} < 0 and daily sma( daily volume , 20 ) > 50000 and daily close > 50 and daily {custom_indicator_185594_start}\"min( 10 ,  low ) - 1 candle ago low\"{custom_indicator_185594_end} = 0 and quarterly non promoter institution percentage > 19.99 and daily \"close - 1 candle ago close / 1 candle ago close * 100\" > 0 and daily avg true range( 1 ) + 1 day ago avg true range( 1 ) > 2 days ago avg true range( 1 ) * 1.5 ) ) "

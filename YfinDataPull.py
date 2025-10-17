@@ -1,7 +1,15 @@
-import yfinance as yf
+try:
+    import yfinance as yf
+except ImportError:
+    print("Error: yfinance is not installed. Install it with: pip install yfinance")
+    exit(1)
 import pandas as pd
 from datetime import datetime
-import pytz
+try:
+    import pytz
+except ImportError:
+    print("Error: pytz is not installed. Install it with: pip install pytz")
+    exit(1)
 
 scan_date = "2025-10-13"  # IST trading date
 symbols = ["ADVENZYMES", "LUMAXTECH", "SAREGAMA", "TATACHEM"]

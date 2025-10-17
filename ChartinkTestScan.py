@@ -1,6 +1,10 @@
 import requests
-from bs4 import BeautifulSoup as bs
-from pandas import pandas as pd
+try:
+    from bs4 import BeautifulSoup as bs
+except ImportError:
+    print("Error: beautifulsoup4 is not installed. Install it with: pip install beautifulsoup4")
+    exit(1)
+import pandas as pd
 url= "https://chartink.com/screener/process"
 #url = "https://chartink.com/backtest/process"
 

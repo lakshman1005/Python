@@ -1,6 +1,10 @@
 from scanner_analyzer import ScannerAnalyzer
 from datetime import datetime
-import pytz
+try:
+    import pytz
+except ImportError:
+    print("Error: pytz is not installed. Install it with: pip install pytz")
+    exit(1)
 import os
 
 
