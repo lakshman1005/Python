@@ -1,19 +1,37 @@
-from scanner_analyzer import ScannerAnalyzer
+from scanner_analyzer import ScannerAnalyzer, ScannerAnalyzerError, logger
 from datetime import datetime
+import argparse
+import json
+import sys
 try:
     import pytz
 except ImportError:
     print("Error: pytz is not installed. Install it with: pip install pytz")
-    exit(1)
+    sys.exit(1)
 import os
 
 
-def generate_html_report(analyzer):
-    """Generate beautiful HTML report with color coding and sortable columns"""
+def generate_html_report(analyzer, scanner_name=None):
+    """
+    Generate beautiful HTML report with color coding and sortable columns.
+
+    Args:
+        analyzer: ScannerAnalyzer instance with data
+        scanner_name: Optional name of the scanner to display in report
+    """
 
     table_data = analyzer.get_table_data()
     day_names = analyzer.get_trading_day_names()
     trading_dates_display = [dt for dt in analyzer.trading_dates if dt != analyzer.scan_date]
+
+    # Extract scanner name from URL if not provided
+    if scanner_name is None:
+        # Try to extract from URL: https://chartink.com/screener/scanner-name
+        url_parts = analyzer.scan_url.rstrip('/').split('/')
+        if len(url_parts) > 0:
+            scanner_name = url_parts[-1].replace('-', ' ').title()
+        else:
+            scanner_name = "Unknown Scanner"
 
     # Sort by cumulative % change (highest first), but keep Consolidated at the end
     consolidated_row = None
@@ -137,7 +155,9 @@ def generate_html_report(analyzer):
     <body>
         <div class="header">
             <h1>📊 Scanner Performance Analysis</h1>
+            <h2 style="margin: 10px 0; color: #ecf0f1; font-size: 20px; font-weight: 500;">🔍 {scanner_name}</h2>
             <div class="info">
+                <strong>Scanner URL:</strong> <a href="{analyzer.scan_url}" target="_blank" style="color: #3498db; text-decoration: none;">{analyzer.scan_url}</a><br>
                 <strong>Scan Date (IST):</strong> {analyzer.scan_date}<br>
                 <strong>Total Symbols:</strong> {len(analyzer.symbols)}<br>
                 <strong>Analysis Period:</strong> {analyzer.scan_date} to {analyzer.trading_dates[-1]}<br>
@@ -253,37 +273,208 @@ def generate_html_report(analyzer):
     return html
 
 
-# Main execution
-if __name__ == "__main__":
-    condition = {
-        "scan_clause": "( {cash} ( daily {custom_indicator_185590_start}\"1 candle ago low - 2 candles ago low\"{custom_indicator_185590_end} < 0 and daily {custom_indicator_185592_start}\"1 candle ago low -  low\"{custom_indicator_185592_end} < 0 and daily sma( daily volume , 20 ) > 50000 and daily close > 50 and daily {custom_indicator_185594_start}\"min( 10 ,  low ) - 1 candle ago low\"{custom_indicator_185594_end} = 0 and quarterly non promoter institution percentage > 19.99 and daily \"close - 1 candle ago close / 1 candle ago close * 100\" > 0 and daily avg true range( 1 ) + 1 day ago avg true range( 1 ) > 2 days ago avg true range( 1 ) * 1.5 ) ) "
-    }
+def load_config(config_path: str) -> dict:
+    """
+    Load configuration from JSON file.
 
-    analyzer = ScannerAnalyzer(
-        scan_condition=condition,
-        scan_url="https://chartink.com/screener/original-volume-spike",
-        min_days_back=5
+    Args:
+        config_path: Path to JSON config file
+
+    Returns:
+        Dictionary with configuration
+
+    Raises:
+        FileNotFoundError: If config file doesn't exist
+        ValueError: If config file is invalid
+    """
+    if not os.path.exists(config_path):
+        raise FileNotFoundError(f"Configuration file not found: {config_path}")
+
+    try:
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Invalid JSON in config file: {e}")
+
+    # Validate required fields
+    required_fields = ['scan_condition', 'scan_url']
+    for field in required_fields:
+        if field not in config:
+            raise ValueError(f"Missing required field in config: {field}")
+
+    if 'scan_clause' not in config['scan_condition']:
+        raise ValueError("scan_condition must contain 'scan_clause' key")
+
+    return config
+
+
+def parse_arguments():
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(
+        description='Analyze Chartink scanner performance with historical backtesting',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Use config file with default min_days_back
+  python display_results.py --config scan_config.json
+
+  # Override min_days_back from command line
+  python display_results.py --config scan_config.json --min-days-back 10
+
+  # Specify custom output path
+  python display_results.py --config scan_config.json --output /path/to/report.html
+
+  # Use inline configuration (for backward compatibility)
+  python display_results.py --scan-url "https://chartink.com/screener/..." --scan-clause "..." --min-days-back 5
+        """
     )
 
-    print("Extracting scan results...")
-    if analyzer.extract_scan_results():
-        print(f"Found scan date: {analyzer.scan_date}")
-        print(f"Symbols: {len(analyzer.symbols)}")
+    parser.add_argument(
+        '--config', '-c',
+        type=str,
+        help='Path to JSON configuration file'
+    )
 
-        print("\nFetching price data...")
-        analyzer.fetch_price_data()
+    parser.add_argument(
+        '--min-days-back', '-d',
+        type=int,
+        help='Minimum number of calendar days to look back (overrides config)'
+    )
 
-        print("\nGenerating HTML report...")
-        html_report = generate_html_report(analyzer)
+    parser.add_argument(
+        '--output', '-o',
+        type=str,
+        help='Output HTML file path (default: ~/Downloads/scanner_report.html)'
+    )
 
-        # Save to Downloads directory
-        downloads_dir = os.path.join(os.path.expanduser("~"), "Downloads")
-        output_path = os.path.join(downloads_dir, "scanner_report.html")
+    parser.add_argument(
+        '--scan-url',
+        type=str,
+        help='Chartink scanner URL (alternative to --config)'
+    )
 
-        with open(output_path, 'w', encoding='utf-8') as f:
-            f.write(html_report)
+    parser.add_argument(
+        '--scan-clause',
+        type=str,
+        help='Scan clause string (alternative to --config)'
+    )
 
-        print(f"\n✅ Report saved to: {output_path}")
-        print("Open this file in your browser to view the results!")
-    else:
-        print("No scan results found.")
+    parser.add_argument(
+        '--scanner-name', '-n',
+        type=str,
+        help='Friendly name for the scanner (overrides config)'
+    )
+
+    parser.add_argument(
+        '--verbose', '-v',
+        action='store_true',
+        help='Enable verbose logging'
+    )
+
+    return parser.parse_args()
+
+
+# Main execution
+if __name__ == "__main__":
+    args = parse_arguments()
+
+    # Configure logging level
+    if args.verbose:
+        logger.setLevel('DEBUG')
+
+    try:
+        # Load configuration
+        if args.config:
+            logger.info(f"Loading configuration from {args.config}")
+            config = load_config(args.config)
+            scan_condition = config['scan_condition']
+            scan_url = config['scan_url']
+            min_days_back = config.get('min_days_back', 5)
+            scanner_name = config.get('scanner_name', None)
+        elif args.scan_url and args.scan_clause:
+            logger.info("Using inline configuration from command line")
+            scan_condition = {'scan_clause': args.scan_clause}
+            scan_url = args.scan_url
+            min_days_back = 5
+            scanner_name = None
+        else:
+            print("Error: Either --config or both --scan-url and --scan-clause must be provided")
+            print("Run with --help for usage information")
+            sys.exit(1)
+
+        # Override min_days_back if provided via CLI
+        if args.min_days_back is not None:
+            min_days_back = args.min_days_back
+            logger.info(f"Overriding min_days_back to {min_days_back} from command line")
+
+        # Override scanner_name if provided via CLI
+        if args.scanner_name is not None:
+            scanner_name = args.scanner_name
+            logger.info(f"Overriding scanner_name to '{scanner_name}' from command line")
+
+        # Determine output path
+        if args.output:
+            output_path = args.output
+        else:
+            downloads_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+            os.makedirs(downloads_dir, exist_ok=True)
+            output_path = os.path.join(downloads_dir, "scanner_report.html")
+
+        # Create analyzer
+        analyzer = ScannerAnalyzer(
+            scan_condition=scan_condition,
+            scan_url=scan_url,
+            min_days_back=min_days_back
+        )
+
+        print(f"\n{'='*60}")
+        print(f"  Scanner Performance Analyzer")
+        print(f"{'='*60}")
+        print(f"Scanner URL: {scan_url}")
+        print(f"Min days back: {min_days_back}")
+        print(f"{'='*60}\n")
+
+        print("⏳ Extracting scan results...")
+        if analyzer.extract_scan_results():
+            print(f"✓ Found scan date: {analyzer.scan_date}")
+            print(f"✓ Symbols found: {len(analyzer.symbols)}")
+
+            print("\n⏳ Fetching price data...")
+            if analyzer.fetch_price_data():
+                print(f"✓ Price data fetched successfully")
+
+                print("\n⏳ Generating HTML report...")
+                html_report = generate_html_report(analyzer, scanner_name=scanner_name)
+
+                with open(output_path, 'w', encoding='utf-8') as f:
+                    f.write(html_report)
+
+                print(f"\n{'='*60}")
+                print(f"✅ SUCCESS!")
+                print(f"{'='*60}")
+                print(f"Report saved to: {output_path}")
+                print(f"Open this file in your browser to view the results!")
+                print(f"{'='*60}\n")
+            else:
+                print("\n❌ Failed to fetch price data")
+                sys.exit(1)
+        else:
+            print(f"\n❌ No scan results found at least {min_days_back} days back")
+            sys.exit(1)
+
+    except ScannerAnalyzerError as e:
+        print(f"\n❌ Error: {e}")
+        sys.exit(1)
+    except FileNotFoundError as e:
+        print(f"\n❌ File not found: {e}")
+        sys.exit(1)
+    except ValueError as e:
+        print(f"\n❌ Configuration error: {e}")
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\n\n⚠️  Interrupted by user")
+        sys.exit(130)
+    except Exception as e:
+        print(f"\n❌ Unexpected error: {e}")
+        logger.exception("Unexpected error occurred")
+        sys.exit(1)

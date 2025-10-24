@@ -1,0 +1,33 @@
+{
+  "scans": [
+    {
+      "name": "ICT PO3 Bullish-DTH",
+      "description": "ICT PO3 Bullish Reversal - Daily Timeframe",
+      "url": "https://chartink.com/screener/ict-s-3-candle-swing-bullish-daily",
+      "scan_clause": "( {cash} ( daily {custom_indicator_185590_start}\"1 candle ago low - 2 candles ago low\"{custom_indicator_185590_end} < 0 and daily {custom_indicator_185592_start}\"1 candle ago low -  low\"{custom_indicator_185592_end} < 0 and daily sma( daily volume , 20 ) > 50000 and daily close > 50 and daily {custom_indicator_185594_start}\"min( 10 ,  low ) - 1 candle ago low\"{custom_indicator_185594_end} = 0 and quarterly non promoter institution percentage > 19.99 and daily \"close - 1 candle ago close / 1 candle ago close * 100\" > 0 and daily avg true range( 1 ) + 1 day ago avg true range( 1 ) > 2 days ago avg true range( 1 ) * 1.5 ) )"
+    },
+    {
+      "name": "UAT BOT by AI",
+      "description": "Perplexity provided scrips for filtering UAT BOT Buy scripts",
+      "url": "https://chartink.com/screener/uat-bot-by-ai",
+      "scan_clause": "( {cash} ( latest close > latest sma( latest close , 20 ) and latest close > 1 day ago close and 1 day ago close > 1 day ago sma( 1 day ago close , 20 ) and 1 day ago close > 2 days ago close and 2 days ago close > 2 days ago sma( 2 days ago close , 20 ) and 2 days ago close > 3 days ago close and latest close > latest sma( latest close , 10 ) and latest rsi( 14 ) > 45 and market cap > 2000 and latest sma( latest volume , 20 ) > 5000 ) )"
+    },
+    {
+      "name": "Trend Reversal - Bullish",
+      "description": "Trend reversal . 200&50&9EMA >21EMA",
+      "url": "https://chartink.com/screener/trend-reversal-bullish-9160",
+      "scan_clause": "( {cash} ( latest ema( latest close , 200 ) > latest ema( latest close , 50 ) and latest ema( latest close , 50 ) > latest ema( latest close , 21 ) and latest ema( latest close , 21 ) < latest ema( latest close , 9 ) and latest sma( latest volume , 20 ) > 5000 and market cap > 2000 ) )"
+    },
+    {
+      "name": "Price above 9/21/50 EMA",
+      "description": "AI generated script. ATR filter added",
+      "url": "https://chartink.com/screener/price-above-9-21-50-ema",
+      "scan_clause": "( {cash} ( latest close > latest ema( latest close , 9 ) and latest close > latest ema( latest close , 21 ) and latest ema( latest close , 50 ) < latest ema( latest close , 9 ) and latest ema( latest close , 50 ) < latest ema( latest close , 21 ) and( latest close / latest avg true range( 14 ) ) < 15 ) )"
+    }
+  ],
+  "settings": {
+    "min_days_back": 5,
+    "output_directory": "Downloads"
+  }
+}
+
